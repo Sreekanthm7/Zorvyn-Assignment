@@ -21,15 +21,32 @@ exports.createRecord = async (req, res) => {
   }
 }
 
+const prisma = require("../config/prisma")
+
 exports.getRecords = async (req, res) => {
   try {
+    const page = parseInt(req.query.page) || 1
+    const limit = parseInt(req.query.limit) || 5
+
+    const skip = (page - 1) * limit
+
     const records = await prisma.record.findMany({
-      include: {
-        user: true,
+      skip: skip,
+      take: limit,
+      orderBy: {
+        createdAt: "desc",
       },
     })
 
-    res.json(records)
+    const total = await prisma.record.count()
+
+    res.json({
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+      data: records,
+    })
   } catch (error) {
     res.status(500).json({ error: error.message })
   }
