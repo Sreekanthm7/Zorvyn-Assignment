@@ -21,8 +21,6 @@ exports.createRecord = async (req, res) => {
   }
 }
 
-const prisma = require("../config/prisma")
-
 exports.getRecords = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1
